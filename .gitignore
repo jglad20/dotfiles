@@ -1,5 +1,7 @@
 .DS_Store
-tmux/plugins/
-raycast
-fzf
-history.txt
+*.swp
+*.swo
+*~
+.vim/
+.vscode/
+.idea/

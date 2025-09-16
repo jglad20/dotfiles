@@ -1,26 +1,63 @@
 #!/usr/bin/env sh
 
-# Color Palette
-BLACK=0xff181926
-WHITE=0xffcad3f5
-RED=0xffed8796
-GREEN=0xffa6da95
-BLUE=0xff8aadf4
-YELLOW=0xffeed49f
-ORANGE=0xfff5a97f
-MAGENTA=0xffc6a0f6
-GREY=0xff939ab7
+# Gruvbox High Contrast Dark Palette
+BLACK=0xff1d2021
+WHITE=0xfffbf1c7
+RED=0xfffb4934
+GREEN=0xffb8bb26
+BLUE=0xff83a598
+YELLOW=0xfffabd2f
+ORANGE=0xfffe8019
+MAGENTA=0xffd3869b
+GREY=0xff928374
 TRANSPARENT=0x00000000
 
+# Gruvbox specific colors
+BG0_H=0xff1d2021  # Hard contrast background
+BG0=0xff282828    # Normal background
+BG1=0xff3c3836
+BG2=0xff504945
+BG3=0xff665c54
+BG4=0xff7c6f64
+
+FG0=0xfffbf1c7    # Brightest foreground
+FG1=0xffebdbb2    # Default foreground
+FG2=0xffd5c4a1
+FG3=0xffbdae93
+FG4=0xffa89984
+
+# Gruvbox bright colors
+BRIGHT_RED=0xfffb4934
+BRIGHT_GREEN=0xffb8bb26
+BRIGHT_YELLOW=0xfffabd2f
+BRIGHT_BLUE=0xff83a598
+BRIGHT_PURPLE=0xffd3869b
+BRIGHT_AQUA=0xff8ec07c
+BRIGHT_ORANGE=0xfffe8019
+
 # General bar colors
-BAR_COLOR=0xcc24273a #$GREY # Grey bar
-ICON_COLOR=$WHITE # Color of all icons
-LABEL_COLOR=$WHITE # Color of all labels
+BAR_COLOR=0xee1d2021      # Hard contrast background with transparency
+SURFACE_COLOR=$BG1
+OVERLAY_COLOR=$BG2
 
-POPUP_BACKGROUND_COLOR=$BLACK
-POPUP_BORDER_COLOR=$WHITE
+ICON_COLOR=$FG1
+LABEL_COLOR=$FG1
+BACKGROUND_1=0x663c3836   # BG1 with transparency
+BACKGROUND_2=0x66504945   # BG2 with transparency
 
-SHADOW_COLOR=$BLACK
+# Accent colors
+ACCENT_COLOR=$BRIGHT_ORANGE
+HIGHLIGHT_COLOR=$BRIGHT_AQUA
+ACTIVE_COLOR=$BRIGHT_GREEN
+WARNING_COLOR=$BRIGHT_YELLOW
+ERROR_COLOR=$BRIGHT_RED
 
-# Item specific special colors
-SPOTIFY_GREEN=$GREEN
+POPUP_BACKGROUND_COLOR=0xee1d2021
+POPUP_BORDER_COLOR=$BRIGHT_ORANGE
+
+SHADOW_COLOR=0xff000000
+
+# Workspace colors
+WORKSPACE_ACTIVE=$BRIGHT_ORANGE
+WORKSPACE_INACTIVE=$GREY
+WORKSPACE_OCCUPIED=$BRIGHT_AQUA
