@@ -1,0 +1,29 @@
+# Gruvbox High Contrast Dark Theme for Warp
+# Super high contrast version with darker blacks and brighter colors
+accent: "#fabd2f"
+background: "#1d2021"  # Even darker than normal (hard contrast)
+details: darker
+foreground: "#fbf1c7"  # Brighter foreground for better contrast
+terminal_colors:
+  bright:
+    black: "#928374"
+    blue: "#83a598"
+    cyan: "#8ec07c" 
+    green: "#b8bb26"
+    magenta: "#d3869b"
+    red: "#fb4934"
+    white: "#fbf1c7"  # Brightest white
+    yellow: "#fabd2f"
+  normal:
+    black: "#1d2021"   # Darkest black (hard contrast)
+    blue: "#458588"
+    cyan: "#689d6a"
+    green: "#98971a"
+    magenta: "#b16286"
+    red: "#cc241d"
+    white: "#ebdbb2"
+    yellow: "#d79921"
+# Additional high contrast settings
+cursor: "#fabd2f"
+selection_background: "#504945"
+selection_foreground: "#fbf1c7"

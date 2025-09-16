@@ -1,0 +1,283 @@
+#!/usr/bin/env sh
+
+CONFIG_DIR="$HOME/.config/sketchybar"
+source "$CONFIG_DIR/colors.sh"
+source "$CONFIG_DIR/icons.sh"
+
+PLUGIN_DIR="$CONFIG_DIR/plugins"
+FONT="3270 Nerd Font Mono"
+
+# ────────────────────────────────────────────────────────────
+# BAR SETUP
+# ────────────────────────────────────────────────────────────
+
+sketchybar --bar \
+  height=36 \
+  color=$BAR_COLOR \
+  position=top \
+  sticky=on \
+  padding_right=4 \
+  padding_left=4 \
+  corner_radius=0 \
+  blur_radius=20 \
+  topmost=window
+
+# ────────────────────────────────────────────────────────────
+# DEFAULTS
+# ────────────────────────────────────────────────────────────
+
+sketchybar --default \
+  icon.font="$FONT:Regular:20.0" \
+  label.font="$FONT:Regular:14.0" \
+  icon.color=$FG1 \
+  label.color=$FG1 \
+  icon.padding_left=4 \
+  icon.padding_right=2 \
+  label.padding_left=2 \
+  label.padding_right=4 \
+  background.height=28 \
+  background.corner_radius=6
+
+# ────────────────────────────────────────────────────────────
+# LEFT: WORKSPACES
+# ────────────────────────────────────────────────────────────
+
+for i in {1..9}; do
+  sketchybar --add space space.$i left \
+    --set space.$i \
+      icon=$i \
+      icon.font="$FONT:Bold:16.0" \
+      icon.padding_left=8 \
+      icon.padding_right=8 \
+      label.drawing=off \
+      background.color=$BG1 \
+      background.corner_radius=6 \
+      background.height=28 \
+      script="$PLUGIN_DIR/space_windows.sh" \
+      click_script="aerospace workspace $i" \
+    --subscribe space.$i aerospace_workspace_change
+done
+
+# Separator
+sketchybar --add item separator1 left \
+  --set separator1 \
+    icon="│" \
+    icon.color=$GREY \
+    label.drawing=off \
+    background.drawing=off \
+    icon.padding_left=4 \
+    icon.padding_right=4
+
+# Current App
+sketchybar --add item front_app left \
+  --set front_app \
+    icon.drawing=off \
+    label.font="$FONT:Bold:14.0" \
+    script="$PLUGIN_DIR/front_app.sh" \
+  --subscribe front_app front_app_switched
+
+# ────────────────────────────────────────────────────────────
+# CENTER: FULL FEATURES
+# ────────────────────────────────────────────────────────────
+
+# Clipboard
+sketchybar --add item clipboard center \
+  --set clipboard \
+    icon=󰅇 \
+    label.max_chars=20 \
+    script="$PLUGIN_DIR/clipboard.sh" \
+    update_freq=1
+
+# Shazam
+sketchybar --add item shazam center \
+  --set shazam \
+    icon=󰝚 \
+    script="$PLUGIN_DIR/shazam.sh" \
+    update_freq=5 \
+    click_script="open -a 'Shazam'"
+
+# Media
+sketchybar --add item media center \
+  --set media \
+    icon=󰝚 \
+    label.max_chars=30 \
+    label.font="$FONT:Regular:14.0" \
+    scroll_texts=on \
+    script="$PLUGIN_DIR/media.sh" \
+    update_freq=1 \
+    click_script="$PLUGIN_DIR/media_click.sh"
+
+# Weather
+sketchybar --add item weather center \
+  --set weather \
+    icon=󰖙 \
+    script="$PLUGIN_DIR/weather.sh" \
+    update_freq=1800
+
+# Clock
+sketchybar --add item clock center \
+  --set clock \
+    icon.drawing=off \
+    label.font="$FONT:Bold:14.0" \
+    script="$PLUGIN_DIR/clock.sh" \
+    update_freq=10
+
+# Crypto
+sketchybar --add item crypto center \
+  --set crypto \
+    icon=󰠓 \
+    script="$PLUGIN_DIR/crypto.sh" \
+    update_freq=300
+
+# ────────────────────────────────────────────────────────────
+# RIGHT: ALL SYSTEM CONTROLS
+# ────────────────────────────────────────────────────────────
+
+# VPN
+sketchybar --add item vpn right \
+  --set vpn \
+    icon=󰦝 \
+    script="$PLUGIN_DIR/vpn.sh" \
+    update_freq=5
+
+# DND
+sketchybar --add item dnd right \
+  --set dnd \
+    icon=󰂛 \
+    script="$PLUGIN_DIR/dnd.sh" \
+    update_freq=10
+
+# Input Source
+sketchybar --add item input_source right \
+  --set input_source \
+    icon=󰌌 \
+    script="$PLUGIN_DIR/input_source.sh" \
+    update_freq=2
+
+# Brew
+sketchybar --add item brew right \
+  --set brew \
+    icon=󰏔 \
+    script="$PLUGIN_DIR/brew.sh" \
+    update_freq=86400
+
+# GitHub
+sketchybar --add item github right \
+  --set github \
+    icon=󰊤 \
+    script="$PLUGIN_DIR/github.sh" \
+    update_freq=180
+
+# Network Speed
+sketchybar --add item network_speed right \
+  --set network_speed \
+    icon=󰓅 \
+    script="$PLUGIN_DIR/network_speed.sh" \
+    update_freq=2
+
+# CPU
+sketchybar --add item cpu right \
+  --set cpu \
+    icon=󰻠 \
+    script="$PLUGIN_DIR/cpu.sh" \
+    update_freq=2
+
+# Memory
+sketchybar --add item memory right \
+  --set memory \
+    icon=󰍛 \
+    script="$PLUGIN_DIR/ram.sh" \
+    update_freq=5
+
+# Disk
+sketchybar --add item disk right \
+  --set disk \
+    icon=󰋊 \
+    script="$PLUGIN_DIR/disk.sh" \
+    update_freq=60
+
+# Battery
+sketchybar --add item battery right \
+  --set battery \
+    script="$PLUGIN_DIR/battery.sh" \
+    update_freq=60 \
+  --subscribe battery system_woke power_source_change
+
+# Brightness
+sketchybar --add item brightness right \
+  --set brightness \
+    icon=󰃠 \
+    script="$PLUGIN_DIR/brightness.sh" \
+    update_freq=2
+
+# Volume Controls
+sketchybar --add item volume_down right \
+  --set volume_down \
+    icon=󰝞 \
+    icon.font="$FONT:Regular:22.0" \
+    label.drawing=off \
+    padding_right=2 \
+    click_script="osascript -e 'set volume output volume ((output volume of (get volume settings)) - 5)'"
+
+sketchybar --add item volume right \
+  --set volume \
+    script="$PLUGIN_DIR/volume_enhanced.sh" \
+    label.font="$FONT:Regular:14.0" \
+    padding_left=2 \
+    padding_right=2 \
+    click_script="$PLUGIN_DIR/volume_toggle.sh" \
+  --subscribe volume volume_change
+
+sketchybar --add item volume_up right \
+  --set volume_up \
+    icon=󰝝 \
+    icon.font="$FONT:Regular:22.0" \
+    label.drawing=off \
+    padding_left=2 \
+    click_script="osascript -e 'set volume output volume ((output volume of (get volume settings)) + 5)'"
+
+# Mic
+sketchybar --add item mic right \
+  --set mic \
+    icon= \
+    script="$PLUGIN_DIR/mic.sh" \
+    click_script="$PLUGIN_DIR/mic_click.sh" \
+    update_freq=100
+
+# WiFi
+sketchybar --add item wifi right \
+  --set wifi \
+    icon=󰤨 \
+    script="$PLUGIN_DIR/wifi.sh" \
+    update_freq=5 \
+    click_script="$PLUGIN_DIR/wifi_toggle.sh"
+
+# Control Center
+sketchybar --add item control_center right \
+  --set control_center \
+    icon=􀜊 \
+    icon.font="SF Pro:Regular:20.0" \
+    label.drawing=off \
+    click_script="$PLUGIN_DIR/control_center.sh"
+
+# Calendar
+sketchybar --add item calendar right \
+  --set calendar \
+    icon.drawing=off \
+    background.color=$BG2 \
+    script="$PLUGIN_DIR/calendar.sh" \
+    update_freq=30
+
+# ────────────────────────────────────────────────────────────
+# EVENTS
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add event aerospace_workspace_change
+sketchybar --add event volume_change
+sketchybar --add event wifi_change
+
+# ────────────────────────────────────────────────────────────
+# FINALIZE
+# ────────────────────────────────────────────────────────────
+
+sketchybar --update

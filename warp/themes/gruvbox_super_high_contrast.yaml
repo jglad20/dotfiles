@@ -1,0 +1,29 @@
+# Gruvbox SUPER High Contrast Dark Theme for Warp
+# Maximum contrast with pure black background and enhanced bright colors
+accent: "#ffcc00"  # Even brighter yellow accent
+background: "#000000"  # Pure black for maximum contrast
+details: darker
+foreground: "#ffffff"  # Pure white foreground
+terminal_colors:
+  bright:
+    black: "#a89984"    # Lighter gray
+    blue: "#99c6ff"     # Brighter blue
+    cyan: "#9ddc8c"     # Brighter cyan
+    green: "#d8db46"    # Brighter green
+    magenta: "#f3a9bb"  # Brighter magenta
+    red: "#ff6961"      # Brighter red
+    white: "#ffffff"    # Pure white
+    yellow: "#ffcc00"   # Brighter yellow
+  normal:
+    black: "#000000"    # Pure black
+    blue: "#5a9fd4"     # Enhanced blue
+    cyan: "#7ab891"     # Enhanced cyan
+    green: "#b5bd2a"    # Enhanced green
+    magenta: "#d678a5"  # Enhanced magenta
+    red: "#ff3333"      # Enhanced red
+    white: "#f0f0f0"    # Bright white
+    yellow: "#ffb900"   # Enhanced yellow
+# Additional super high contrast settings
+cursor: "#ffcc00"
+selection_background: "#665c54"
+selection_foreground: "#ffffff"

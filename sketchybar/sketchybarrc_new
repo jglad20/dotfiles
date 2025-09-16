@@ -1,0 +1,247 @@
+#!/usr/bin/env sh
+
+CONFIG_DIR="$HOME/.config/sketchybar"
+source "$CONFIG_DIR/colors.sh"
+source "$CONFIG_DIR/icons.sh"
+
+PLUGIN_DIR="$CONFIG_DIR/plugins"
+FONT="3270 Nerd Font Mono"
+
+# ────────────────────────────────────────────────────────────
+# BAR SETUP - TALLER FOR BETTER SPACING
+# ────────────────────────────────────────────────────────────
+
+sketchybar --bar \
+  height=38 \
+  color=$BAR_COLOR \
+  position=top \
+  sticky=on \
+  padding_right=10 \
+  padding_left=10 \
+  corner_radius=0 \
+  blur_radius=20 \
+  topmost=window
+
+# ────────────────────────────────────────────────────────────
+# DEFAULTS WITH BIGGER ICONS
+# ────────────────────────────────────────────────────────────
+
+sketchybar --default \
+  icon.font="$FONT:Regular:18.0" \
+  label.font="$FONT:Regular:13.0" \
+  icon.color=$FG1 \
+  label.color=$FG1 \
+  icon.padding_left=6 \
+  icon.padding_right=6 \
+  label.padding_left=4 \
+  label.padding_right=4 \
+  background.height=30 \
+  background.corner_radius=6
+
+# ────────────────────────────────────────────────────────────
+# LEFT SIDE: WORKSPACES (1-9) CLEARLY VISIBLE
+# ────────────────────────────────────────────────────────────
+
+# Workspace Numbers 1-9
+for i in {1..9}; do
+  sketchybar --add space space.$i left \
+    --set space.$i \
+      space=$i \
+      icon=$i \
+      icon.font="$FONT:Bold:18.0" \
+      icon.padding_left=10 \
+      icon.padding_right=10 \
+      label.drawing=off \
+      background.color=$BG1 \
+      background.corner_radius=6 \
+      background.height=30 \
+      script="$PLUGIN_DIR/space_windows.sh" \
+      click_script="aerospace workspace $i" \
+    --subscribe space.$i aerospace_workspace_change
+done
+
+# Separator
+sketchybar --add item separator_left left \
+  --set separator_left \
+    icon="│" \
+    icon.color=$ACCENT_COLOR \
+    label.drawing=off \
+    background.drawing=off \
+    padding_left=10 \
+    padding_right=10
+
+# Current App Name
+sketchybar --add item front_app left \
+  --set front_app \
+    icon.drawing=off \
+    label.font="$FONT:Bold:14.0" \
+    label.color=$BRIGHT_AQUA \
+    script="$PLUGIN_DIR/front_app.sh" \
+  --subscribe front_app front_app_switched
+
+# ────────────────────────────────────────────────────────────
+# CENTER: ESSENTIAL INFO ONLY
+# ────────────────────────────────────────────────────────────
+
+# Media Player
+sketchybar --add item media center \
+  --set media \
+    icon=󰝚 \
+    icon.font="$FONT:Regular:18.0" \
+    label.max_chars=25 \
+    label.font="$FONT:Regular:13.0" \
+    scroll_texts=on \
+    script="$PLUGIN_DIR/media.sh" \
+    update_freq=1 \
+    click_script="$PLUGIN_DIR/media_click.sh"
+
+# Clock
+sketchybar --add item clock center \
+  --set clock \
+    icon.drawing=off \
+    label.font="$FONT:Bold:14.0" \
+    label.color=$FG0 \
+    script="$PLUGIN_DIR/clock.sh" \
+    update_freq=10
+
+# Weather
+sketchybar --add item weather center \
+  --set weather \
+    icon=󰖙 \
+    icon.font="$FONT:Regular:18.0" \
+    label.font="$FONT:Regular:13.0" \
+    script="$PLUGIN_DIR/weather.sh" \
+    update_freq=1800
+
+# ────────────────────────────────────────────────────────────
+# RIGHT SIDE: SYSTEM STATUS (PRIORITIZED)
+# ────────────────────────────────────────────────────────────
+
+# Calendar Date
+sketchybar --add item calendar right \
+  --set calendar \
+    icon.drawing=off \
+    label.font="$FONT:Bold:13.0" \
+    background.color=$BG2 \
+    background.padding_left=10 \
+    background.padding_right=10 \
+    script="$PLUGIN_DIR/calendar.sh" \
+    update_freq=30
+
+# WiFi
+sketchybar --add item wifi right \
+  --set wifi \
+    icon=󰤨 \
+    icon.font="$FONT:Regular:18.0" \
+    label.font="$FONT:Regular:13.0" \
+    script="$PLUGIN_DIR/wifi.sh" \
+    update_freq=5 \
+    click_script="$PLUGIN_DIR/wifi_toggle.sh"
+
+# Volume Controls (as a group)
+sketchybar --add item volume_up right \
+  --set volume_up \
+    icon=󰝝 \
+    icon.font="$FONT:Regular:20.0" \
+    label.drawing=off \
+    padding_left=4 \
+    padding_right=4 \
+    click_script="osascript -e 'set volume output volume ((output volume of (get volume settings)) + 5)'"
+
+sketchybar --add item volume right \
+  --set volume \
+    icon.font="$FONT:Regular:18.0" \
+    label.font="$FONT:Regular:13.0" \
+    padding_left=4 \
+    padding_right=4 \
+    script="$PLUGIN_DIR/volume_enhanced.sh" \
+    click_script="$PLUGIN_DIR/volume_toggle.sh" \
+  --subscribe volume volume_change
+
+sketchybar --add item volume_down right \
+  --set volume_down \
+    icon=󰝞 \
+    icon.font="$FONT:Regular:20.0" \
+    label.drawing=off \
+    padding_left=4 \
+    padding_right=4 \
+    click_script="osascript -e 'set volume output volume ((output volume of (get volume settings)) - 5)'"
+
+# Battery
+sketchybar --add item battery right \
+  --set battery \
+    icon.font="$FONT:Regular:18.0" \
+    label.font="$FONT:Regular:13.0" \
+    script="$PLUGIN_DIR/battery.sh" \
+    update_freq=60 \
+  --subscribe battery system_woke power_source_change
+
+# Memory
+sketchybar --add item memory right \
+  --set memory \
+    icon=󰍛 \
+    icon.font="$FONT:Regular:18.0" \
+    label.font="$FONT:Regular:13.0" \
+    script="$PLUGIN_DIR/ram.sh" \
+    update_freq=10
+
+# CPU
+sketchybar --add item cpu right \
+  --set cpu \
+    icon=󰻠 \
+    icon.font="$FONT:Regular:18.0" \
+    label.font="$FONT:Regular:13.0" \
+    script="$PLUGIN_DIR/cpu.sh" \
+    update_freq=3
+
+# Network Speed
+sketchybar --add item network_speed right \
+  --set network_speed \
+    icon=󰓅 \
+    icon.font="$FONT:Regular:18.0" \
+    label.font="$FONT:Regular:13.0" \
+    script="$PLUGIN_DIR/network_speed.sh" \
+    update_freq=2
+
+# ────────────────────────────────────────────────────────────
+# SECONDARY ITEMS (Less Priority)
+# ────────────────────────────────────────────────────────────
+
+# GitHub
+sketchybar --add item github right \
+  --set github \
+    icon=󰊤 \
+    icon.font="$FONT:Regular:18.0" \
+    script="$PLUGIN_DIR/github.sh" \
+    update_freq=180
+
+# Brew
+sketchybar --add item brew right \
+  --set brew \
+    icon=󰏔 \
+    icon.font="$FONT:Regular:18.0" \
+    script="$PLUGIN_DIR/brew.sh" \
+    update_freq=86400
+
+# Control Center
+sketchybar --add item control_center right \
+  --set control_center \
+    icon=􀜊 \
+    icon.font="SF Pro:Regular:18.0" \
+    label.drawing=off \
+    padding_left=10 \
+    click_script="$PLUGIN_DIR/control_center.sh"
+
+# ────────────────────────────────────────────────────────────
+# EVENTS
+# ────────────────────────────────────────────────────────────
+sketchybar --add event aerospace_workspace_change
+sketchybar --add event volume_change
+sketchybar --add event wifi_change
+
+# ────────────────────────────────────────────────────────────
+# FINALIZE
+# ────────────────────────────────────────────────────────────
+
+sketchybar --update
+echo "Sketchybar configuration loaded with proper spacing"

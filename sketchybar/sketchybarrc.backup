@@ -1,0 +1,490 @@
+#!/usr/bin/env sh
+
+# ████████╗██╗  ██╗███████╗    ██████╗  █████╗ ██████╗ 
+# ╚══██╔══╝██║  ██║██╔════╝    ██╔══██╗██╔══██╗██╔══██╗
+#    ██║   ███████║█████╗      ██████╔╝███████║██████╔╝
+#    ██║   ██╔══██║██╔══╝      ██╔══██╗██╔══██║██╔══██╗
+#    ██║   ██║  ██║███████╗    ██████╔╝██║  ██║██║  ██║
+#    ╚═╝   ╚═╝  ╚═╝╚══════╝    ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝
+
+CONFIG_DIR="$HOME/.config/sketchybar"
+
+source "$CONFIG_DIR/colors.sh"
+source "$CONFIG_DIR/icons.sh"
+
+PLUGIN_DIR="$CONFIG_DIR/plugins"
+ITEM_DIR="$CONFIG_DIR/items"
+
+# Fonts
+FONT="3270 Nerd Font Mono"
+LABEL_FONT="3270 Nerd Font Mono:Regular:14.0"
+ICON_FONT="3270 Nerd Font Mono:Regular:18.0"
+HELPER="$CONFIG_DIR/helper/helper"
+
+# Padding
+PADDINGS=3
+SEGMENT_SPACING=8
+
+# ────────────────────────────────────────────────────────────
+# BAR PROPERTIES
+# ────────────────────────────────────────────────────────────
+
+bar=(
+  height=30
+  color=$BAR_COLOR
+  shadow=on
+  position=top
+  sticky=on
+  padding_right=8
+  padding_left=8
+  corner_radius=0
+  y_offset=0
+  margin=0
+  blur_radius=25
+  notch_width=200
+  topmost=window
+  display=all
+)
+
+sketchybar --bar "${bar[@]}"
+
+# ────────────────────────────────────────────────────────────
+# DEFAULT VALUES
+# ────────────────────────────────────────────────────────────
+
+default=(
+  icon.font="$ICON_FONT"
+  icon.color=$ICON_COLOR
+  icon.padding_left=$PADDINGS
+  icon.padding_right=$PADDINGS
+  label.font="$LABEL_FONT"
+  label.color=$LABEL_COLOR
+  label.padding_left=$PADDINGS
+  label.padding_right=$PADDINGS
+  padding_right=$SEGMENT_SPACING
+  padding_left=$SEGMENT_SPACING
+  background.height=22
+  background.corner_radius=6
+  background.border_width=1
+  popup.background.border_width=1
+  popup.background.corner_radius=6
+  popup.background.border_color=$POPUP_BORDER_COLOR
+  popup.background.color=$POPUP_BACKGROUND_COLOR
+  popup.blur_radius=20
+  popup.background.shadow.drawing=on
+  scroll_texts=on
+  updates=when_shown
+)
+
+sketchybar --default "${default[@]}"
+
+# ────────────────────────────────────────────────────────────
+# MISSION CONTROL SPACES (LEFT)
+# ────────────────────────────────────────────────────────────
+
+SPACE_SIDS=(1 2 3 4 5 6 7 8 9)
+for sid in "${SPACE_SIDS[@]}"
+do
+  sketchybar --add space space.$sid left \
+    --set space.$sid space=$sid \
+      icon=$sid \
+      label.font="sketchybar-app-font:Regular:16.0" \
+      label.padding_right=20 \
+      label.y_offset=-1 \
+      script="$PLUGIN_DIR/space.sh" \
+      click_script="aerospace workspace $sid"
+done
+
+sketchybar --add item space_separator left \
+  --set space_separator icon="│" \
+    icon.color=$ACCENT_COLOR \
+    icon.padding_left=4 \
+    label.drawing=off \
+    background.drawing=off \
+    script="$PLUGIN_DIR/space_windows.sh" \
+  --subscribe space_separator aerospace_workspace_change
+
+# ────────────────────────────────────────────────────────────
+# FRONT APP (LEFT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item front_app left \
+  --set front_app \
+    icon.drawing=off \
+    label.color=$ACCENT_COLOR \
+    label.font="$LABEL_FONT:Black:13.0" \
+    associated_display=active \
+    script="$PLUGIN_DIR/front_app.sh" \
+  --subscribe front_app front_app_switched
+
+# ────────────────────────────────────────────────────────────
+# DYNAMIC ISLAND (NOTCH)
+# ────────────────────────────────────────────────────────────
+
+dynamic_island_items=(
+  island
+  island.details
+  island.notification
+)
+
+for item in "${dynamic_island_items[@]}"
+do
+  sketchybar --add item $item center \
+    --set $item drawing=off
+done
+
+# Music/Media Island
+sketchybar --add event dynamic_island_request \
+  --add item dynamic_island center \
+  --set dynamic_island \
+    drawing=off \
+    width=0 \
+    background.color=$BG1 \
+    background.corner_radius=12 \
+    background.border_width=2 \
+    background.border_color=$ACCENT_COLOR
+
+# ────────────────────────────────────────────────────────────
+# CLIPBOARD (CENTER-LEFT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item clipboard center \
+  --set clipboard \
+    update_freq=1 \
+    script="$PLUGIN_DIR/clipboard.sh" \
+    click_script="open -a 'Paste'"
+
+# ────────────────────────────────────────────────────────────
+# SHAZAM (CENTER-LEFT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item shazam center \
+  --set shazam \
+    update_freq=5 \
+    script="$PLUGIN_DIR/shazam.sh" \
+    click_script="open -a 'Shazam'"
+
+# ────────────────────────────────────────────────────────────
+# MEDIA PLAYER (CENTER-LEFT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item media center \
+  --set media \
+    icon=󰝚 \
+    icon.color=$GREEN \
+    label.max_chars=50 \
+    scroll_texts=on \
+    update_freq=1 \
+    script="$PLUGIN_DIR/media.sh" \
+    click_script="osascript -e 'tell application \"Spotify\" to playpause'"
+
+# ────────────────────────────────────────────────────────────
+# WEATHER (CENTER)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item weather center \
+  --set weather \
+    icon=󰖙 \
+    update_freq=1800 \
+    script="$PLUGIN_DIR/weather.sh" \
+    click_script="open https://weather.com"
+
+# ────────────────────────────────────────────────────────────
+# CENTER (MINIMAL CLOCK)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item clock center \
+  --set clock \
+    update_freq=10 \
+    icon.drawing=off \
+    label.color=$FG0 \
+    label.font="$LABEL_FONT:Semibold:13.0" \
+    label.padding_left=0 \
+    label.padding_right=0 \
+    background.drawing=off \
+    script="$PLUGIN_DIR/clock.sh"
+
+# ────────────────────────────────────────────────────────────
+# CRYPTO TICKER (CENTER-RIGHT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item crypto center \
+  --set crypto \
+    update_freq=300 \
+    script="$PLUGIN_DIR/crypto.sh" \
+    click_script="open https://coinbase.com"
+
+# ────────────────────────────────────────────────────────────
+# VPN STATUS (RIGHT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item vpn right \
+  --set vpn \
+    update_freq=5 \
+    script="$PLUGIN_DIR/vpn.sh" \
+    click_script="open /System/Library/PreferencePanes/Network.prefPane"
+
+# ────────────────────────────────────────────────────────────
+# DO NOT DISTURB (RIGHT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item dnd right \
+  --set dnd \
+    update_freq=10 \
+    script="$PLUGIN_DIR/dnd.sh" \
+    click_script="open -b com.apple.controlcenter"
+
+# ────────────────────────────────────────────────────────────
+# INPUT SOURCE (RIGHT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item input_source right \
+  --set input_source \
+    update_freq=2 \
+    script="$PLUGIN_DIR/input_source.sh" \
+    click_script="open /System/Library/PreferencePanes/Keyboard.prefPane"
+
+# ────────────────────────────────────────────────────────────
+# BREW UPDATES (RIGHT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item brew right \
+  --set brew \
+    update_freq=86400 \
+    script="$PLUGIN_DIR/brew.sh" \
+    click_script="brew upgrade && brew cleanup"
+
+# ────────────────────────────────────────────────────────────
+# GITHUB BELL (RIGHT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item github.bell right \
+  --set github.bell \
+    update_freq=180 \
+    icon=$BELL \
+    icon.color=$BLUE \
+    label=$LOADING \
+    label.highlight_color=$BLUE \
+    popup.align=right \
+    script="$PLUGIN_DIR/github.sh" \
+    click_script="sketchybar --set \$NAME popup.drawing=toggle" \
+  --subscribe github.bell mouse.entered mouse.exited mouse.exited.global
+
+sketchybar --add item github.template popup.github.bell \
+  --set github.template drawing=off
+
+# ────────────────────────────────────────────────────────────
+# NETWORK (RIGHT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item network.up right \
+  --set network.up \
+    icon.font="$ICON_FONT:Heavy:10.0" \
+    icon="⇡" \
+    icon.color=$GREEN \
+    update_freq=1 \
+    script="$PLUGIN_DIR/network.sh" \
+    label.drawing=off
+
+sketchybar --add item network.down right \
+  --set network.down \
+    icon.font="$ICON_FONT:Heavy:10.0" \
+    icon="⇣" \
+    icon.color=$RED \
+    update_freq=1 \
+    label.drawing=off
+
+# ────────────────────────────────────────────────────────────
+# CPU (RIGHT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add graph cpu.sys right 100 \
+  --set cpu.sys \
+    width=0 \
+    label.drawing=off \
+    icon.drawing=off \
+    background.height=30 \
+    background.drawing=on \
+    background.color=$TRANSPARENT \
+    graph.color=$RED \
+    graph.fill_color=$RED \
+    script="$PLUGIN_DIR/cpu_graph.sh" \
+    update_freq=2
+
+sketchybar --add item cpu.percent right \
+  --set cpu.percent \
+    label.font="$LABEL_FONT:Heavy:12.0" \
+    label=CPU \
+    label.color=$RED \
+    icon.drawing=off \
+    update_freq=2 \
+    background.drawing=off
+
+# ────────────────────────────────────────────────────────────
+# MEMORY (RIGHT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item memory right \
+  --set memory \
+    icon.color=$YELLOW \
+    icon=$MEMORY \
+    update_freq=15 \
+    script="$PLUGIN_DIR/ram.sh"
+
+# ────────────────────────────────────────────────────────────
+# DISK (RIGHT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item disk right \
+  --set disk \
+    icon.color=$ORANGE \
+    icon=$DISK \
+    update_freq=60 \
+    script="$PLUGIN_DIR/disk.sh"
+
+# ────────────────────────────────────────────────────────────
+# BATTERY (RIGHT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item battery right \
+  --set battery \
+    update_freq=120 \
+    script="$PLUGIN_DIR/battery.sh" \
+  --subscribe battery system_woke power_source_change
+
+# ────────────────────────────────────────────────────────────
+# NETWORK SPEED (RIGHT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item network_speed right \
+  --set network_speed \
+    update_freq=2 \
+    script="$PLUGIN_DIR/network_speed.sh" \
+    icon.color=$BLUE
+
+# ────────────────────────────────────────────────────────────
+# BRIGHTNESS (RIGHT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item brightness right \
+  --set brightness \
+    update_freq=2 \
+    script="$PLUGIN_DIR/brightness.sh" \
+    click_script="open /System/Library/PreferencePanes/Displays.prefPane"
+
+# ────────────────────────────────────────────────────────────
+# SCREEN RECORDING (RIGHT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item screen_record right \
+  --set screen_record \
+    update_freq=1 \
+    script="$PLUGIN_DIR/screen_record.sh" \
+    drawing=off
+
+# ────────────────────────────────────────────────────────────
+# VOLUME WITH CONTROLS (RIGHT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item volume_down right \
+  --set volume_down \
+    icon=󰝞 \
+    icon.color=$BLUE \
+    label.drawing=off \
+    click_script="$PLUGIN_DIR/volume_down.sh" \
+    padding_right=0
+
+sketchybar --add item volume_enhanced right \
+  --set volume_enhanced \
+    script="$PLUGIN_DIR/volume_enhanced.sh" \
+    icon.color=$BLUE \
+    update_freq=0 \
+    padding_left=0 \
+    padding_right=0 \
+  --subscribe volume_enhanced volume_change
+
+sketchybar --add item volume_up right \
+  --set volume_up \
+    icon=󰝝 \
+    icon.color=$BLUE \
+    label.drawing=off \
+    click_script="$PLUGIN_DIR/volume_up.sh" \
+    padding_left=0
+
+# ────────────────────────────────────────────────────────────
+# VOLUME (RIGHT) - ORIGINAL
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item volume right \
+  --set volume \
+    script="$PLUGIN_DIR/volume.sh" \
+    icon.color=$BLUE \
+    label.drawing=off \
+    icon.drawing=off \
+    update_freq=0 \
+  --subscribe volume volume_change
+
+# ────────────────────────────────────────────────────────────
+# MIC (RIGHT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item mic right \
+  --set mic \
+    update_freq=100 \
+    icon.color=$GREEN \
+    icon=$MIC \
+    script="$PLUGIN_DIR/mic.sh" \
+    click_script="$PLUGIN_DIR/mic_click.sh"
+
+# ────────────────────────────────────────────────────────────
+# WIFI (RIGHT)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item wifi right \
+  --set wifi \
+    icon.color=$GREEN \
+    update_freq=5 \
+    script="$PLUGIN_DIR/wifi.sh" \
+    click_script="open /System/Library/PreferencePanes/Network.prefPane"
+
+# ────────────────────────────────────────────────────────────
+# CONTROL CENTER (RIGHT)  
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item control_center right \
+  --set control_center \
+    icon=􀜊 \
+    icon.font="SF Pro:Regular:16.0" \
+    label.drawing=off \
+    click_script="open -b com.apple.controlcenter"
+
+# ────────────────────────────────────────────────────────────
+# CALENDAR (RIGHT EDGE)
+# ────────────────────────────────────────────────────────────
+
+sketchybar --add item calendar right \
+  --set calendar \
+    icon=cal \
+    icon.font="$LABEL_FONT:Black:12.0" \
+    icon.padding_right=0 \
+    label.font="$LABEL_FONT:Semibold:12.0" \
+    label.align=right \
+    background.color=$BG2 \
+    background.border_color=$ACCENT_COLOR \
+    update_freq=30 \
+    script="$PLUGIN_DIR/calendar.sh" \
+    click_script="$PLUGIN_DIR/zen.sh"
+
+# ────────────────────────────────────────────────────────────
+# FINALIZING
+# ────────────────────────────────────────────────────────────
+
+sketchybar --hotload on
+
+# Run event providers
+killall dynamic_island_helper 2>/dev/null
+$CONFIG_DIR/helper/helper $HELPER >/dev/null 2>&1 &
+
+sketchybar --update
+
+echo "sketchybar configuation loaded.."

@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+
+# Toggle mute
+MUTED=$(osascript -e "output muted of (get volume settings)")
+
+if [ "$MUTED" = "true" ]; then
+  osascript -e "set volume output muted false"
+else
+  osascript -e "set volume output muted true"
+fi
+
+sketchybar --trigger volume_change
